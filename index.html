@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#c2185b">
+<title>চার্জ হিসাব</title>
+<meta name="claude:search" content="A Bengali charge calculator for bKash and Nagad. Enter an amount in taka and see the charge and total. Rates per thousand can be changed. Cash out fee calculator.">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#17231e;--mu:#586760;--ln:#cfd9d3;--bk:#c2185b;--ng:#c75300;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111614;--card:#1a211e;--tx:#e8efeb;--mu:#9eada6;--ln:#323d38;--bk:#ff6fa5;--ng:#ffa04d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#111614;--card:#1a211e;--tx:#e8efeb;--mu:#9eada6;--ln:#323d38;--bk:#ff6fa5;--ng:#ffa04d;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px "Hind Siliguri",system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:24px;margin:0 0 12px}h2{margin:0 0 6px;font-size:20px}
+input{width:100%;font:inherit;padding:10px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx)}
+#am{font-size:30px}
+section{background:var(--card);border-left:6px solid;border-radius:8px;padding:12px;margin-top:12px}
+#b{border-color:var(--bk)}#n{border-color:var(--ng)}#b h2{color:var(--bk)}#n h2{color:var(--ng)}
+p{display:flex;justify-content:space-between;margin:6px 0;gap:8px}p b{font-size:20px}
+label{color:var(--mu);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>চার্জ হিসাব</h1>
+<label for="am">কত টাকা? (৳)</label>
+<input id="am" type="number" min="0" inputmode="decimal" placeholder="1000">
+<section id="b"><h2>বিকাশ</h2>
+<p>চার্জ <b class="c">৳০</b></p><p>চার্জসহ মোট <b class="t">৳০</b></p>
+<label>প্রতি হাজারে চার্জ (৳)<input class="r" type="number" min="0" step="0.01" value="18.50"></label></section>
+<section id="n"><h2>নগদ</h2>
+<p>চার্জ <b class="c">৳০</b></p><p>চার্জসহ মোট <b class="t">৳০</b></p>
+<label>প্রতি হাজারে চার্জ (৳)<input class="r" type="number" min="0" step="0.01" value="15"></label></section>
+</main>
+<script>
+const am=document.getElementById("am");
+const tk=v=>"৳"+v.toLocaleString("bn-BD",{maximumFractionDigits:2});
+function draw(){
+  const a=Math.max(0,+am.value||0);
+  for(const s of document.querySelectorAll("section")){
+    const r=s.querySelector(".r"),c=Math.round(a*Math.max(0,+r.value||0)/1000*100)/100;
+    s.querySelector(".c").textContent=tk(c);
+    s.querySelector(".t").textContent=tk(a+c);
+    try{localStorage.setItem("charge-rate-"+s.id,r.value)}catch(e){}
+  }
+}
+for(const s of document.querySelectorAll("section")){
+  try{const v=localStorage.getItem("charge-rate-"+s.id);if(v)s.querySelector(".r").value=v}catch(e){}
+}
+document.addEventListener("input",draw);
+draw();
+if("serviceWorker" in navigator&&location.protocol!="file:")navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
